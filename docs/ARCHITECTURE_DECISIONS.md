@@ -21,7 +21,7 @@ Labels: [V] verified · [P] proposed · [A] assumption · [M] missing.
 | 014 | Small dependency set | Proposed | Easy |
 | 015 | Progress transfer by whole-file, single-transaction import | Feature Confirmed; design Proposed | High once files exist |
 | 016 | Gates plus integer weighted scores for generated grids | Proposed | Moderate |
-| 017 | Separate licensing and provenance per kind of asset | Separation Confirmed; licences open | High for provenance |
+| 017 | Separate licensing and provenance per kind of asset | Confirmed: code MIT, content All Rights Reserved | High for provenance |
 | 018 | Theme decided without the database | Confirmed in the M1 review | Easy |
 
 ---
@@ -166,9 +166,9 @@ If both sides hold the same reward with different XP, the higher one is kept, so
 ## ADR-017: Separate licensing and provenance per kind of asset
 
 **Context.** Code, puzzles, word sources, fonts and images have different owners, rules and risks. Provenance is easy to record at creation and nearly impossible to reconstruct later.
-**Decision.** Record provenance per item from the first one and check it automatically (TD §13). Keep licence choices separate per subject. **The owner chooses every licence; none is selected here.**
+**Decision.** Record provenance per item from the first one and check it automatically (TD §13). Keep licence choices separate per subject. The owner chooses every licence. **Chosen on 2026-12-31: MIT for source code, All Rights Reserved for puzzles and clues, in one public repository.** Fonts, images and the logo are still open.
 **Alternatives.** *One licence for the whole repository:* simple, but would also license the puzzles, perhaps unintentionally. *Deciding at release:* leaves no records to rely on.
-**Trade-offs.** A little extra work for every asset.
+**Trade-offs.** A little extra work for every asset. Two sets of terms in one repository are easily misread, so the scope must be stated next to both.
 
 ## ADR-018: Theme decided without the database
 
@@ -190,5 +190,6 @@ Product decisions still open are in [PRD.md](PRD.md) §9.2, and licensing decisi
 | T3 | Does 13×13 fit comfortably on small phones with the browser bar visible? | M3a prototype |
 | T4 | Which real devices are available, iPhone and Android, and who runs the native-keyboard and screen-reader checks? | Owner, before M3a |
 | T5 | Does Safari keep the data of an installed app in practice? | Real-device check in M6–M7 |
-| T6 | Is GitHub Actions enabled for the repository? | Owner, M1 |
+| T6 | Is GitHub Actions enabled for the repository? | Answered: yes, first run on 2026-12-31 |
+| T8 | Hard excludes familiarity tier 1, so an oblique clue for a very common word fits no level. 19 clues of batch 1 are affected | **Rules unchanged by the owner's decision.** The clues stay flagged for later review ([CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §8) |
 | T7 | Can an installed iOS app save and open the progress file reliably? | Real-device check in M6 |

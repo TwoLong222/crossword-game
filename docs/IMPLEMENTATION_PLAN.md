@@ -50,7 +50,7 @@ M0 → M1 → M2 → M3a → [owner review] → M3b → M4 → M5 → M6 → M7 
 | C2 | M4 | Bank of ~800; 50 campaign puzzles | All validate; each marked reviewed by a person |
 | C3 | M5 | Bank of ~1,200; 90 dailies; packs; ≥ 10 fallback puzzles per difficulty and size offered | As above; every combination offered passes the benchmark at this bank version |
 
-The build rejects unreviewed puzzles in the campaign, daily and fallback sets. Owner decisions OD-2, OD-3 and LD-2 to LD-4 shape this track. LD-2 matters early: pushing puzzle content to a public repository publishes it.
+The build rejects unreviewed puzzles in the campaign, daily and fallback sets. How clues are drafted, reviewed and released: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md). OD-2, OD-3, LD-1, LD-2 and LD-4 are decided; part of LD-3 is open. Pushing puzzle content to the public repository publishes it, so the gate in that document applies first.
 
 ## 5. Milestones
 
@@ -76,10 +76,10 @@ Four documents, no source code. **Approved** by the owner on 2026-12-31.
 **Tests:** settings survive reload; every storage failure in TD §7.4 marked M1, including a genuinely stuck database; the saved theme survives all of them without a flash; outdated tabs; crash screen and ways out; failure to start; migration from an empty database; unknown route; layouts at 320, 768 and 1280 px, and 200% text at 320 px; axe on each screen; every forbidden pattern of TD §3 is rejected and harmless look-alikes are not; the production policy.
 **Acceptance:** the shell runs at all widths in both themes and the gate passes.
 
-**As built** (awaiting owner review):
+**As built** (merged by the owner on 2026-12-31):
 
 - `Dialog` is moved to M3, where it is first used.
-- The CI workflow has **not yet had its first real run**. It starts with the first pull request, if GitHub Actions is enabled (T6). Browser tests are not part of it yet; adding them as a second job is proposed for M3 [P].
+- The CI workflow had its first real run on pull request 1 and passed there and on `main` (2026-12-31). Browser tests are not part of it yet; adding them as a second job is proposed for M3 [P].
 - Content validation joins `npm run check` in M2, when content exists.
 - The database has only the `settings` store. Later milestones add theirs as migrations.
 - `playwright-core` is pinned through `overrides`, because the axe package otherwise installs a second, newer copy.
@@ -89,7 +89,7 @@ Four documents, no source code. **Approved** by the owner on 2026-12-31.
 
 ### M2: Puzzle engine
 
-**Needs:** M1 setup, OD-2, OD-3, OD-13, LD-2, LD-3, LD-4. Without C1 the engine can be built and tested on fixtures, but **not** benchmarked for acceptance.
+**Needs:** M1 setup, OD-13, LD-3. Without C1 the engine can be built and tested on fixtures, but **not** benchmarked for acceptance.
 
 | Files | Purpose |
 |---|---|
@@ -241,7 +241,7 @@ Time and randomness are injected, so no test depends on the real date or on wait
 
 ## 7. What is needed next
 
-**To start M2:** approval of M1, and OD-2 (who writes and reviews clues, the longest lead time), OD-3 (public repository), OD-13 (content track), and LD-2 to LD-4 (content terms, AI drafts, word sources).
+**To start M2:** the owner's go-ahead. **For its content part:** OD-13 (content track), the rest of LD-3 (human editing) and approved clues. The engine can be built on fixtures before these are settled.
 
 ## 8. Public release gate
 

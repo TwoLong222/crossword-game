@@ -47,7 +47,9 @@ Later milestones add more modules. The full plan is in the [Technical Design, §
 - [Technical design](docs/TECHNICAL_DESIGN.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)
+- [Content workflow](docs/CONTENT_WORKFLOW.md): how clues are drafted, reviewed and released
 
 ## License
 
-No license has been chosen yet.
+- **Source code:** MIT License. The `LICENSE` file will follow once the copyright holder's name is confirmed.
+- **Puzzles, clues and other game content:** All Rights Reserved. The MIT License does not cover them.

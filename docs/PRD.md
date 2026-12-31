@@ -306,6 +306,11 @@ React 19, TypeScript 6 and Vite 8; the modular architecture, with engine and rul
 | OD-5 | Daily boundary at 00:00 UTC |
 | OD-6 | No accounts and no backend in the first release |
 | OD-10 | JSON export and import in the first public release, built in M6 |
+| OD-2 | Claude drafts original clues; the owner reviews them. Decided on 2026-12-31, after M1. Rules: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) |
+| LD-4 | No external word lists and no copied clues. Decided on 2026-12-31, after M1 |
+| OD-3 | The repository stays public, so all committed answers and clues are readable. Decided on 2026-12-31, after M1 |
+| LD-1 | Source code: MIT License. Decided on 2026-12-31, after M1 |
+| LD-2 | Puzzle and clue content: All Rights Reserved. Decided on 2026-12-31, after M1 |
 
 These are not reopened without a concrete technical blocker.
 
@@ -315,8 +320,6 @@ Work proceeds on the default unless the owner says otherwise. None blocks M1.
 
 | ID | Decision | Default | Needed by |
 |---|---|---|---|
-| OD-2 | Who writes about 1,200 clues, and who reviews them [M] | Claude drafts, the owner reviews | M2 |
-| OD-3 | The GitHub repository is **public** [V], so all answers and clues are readable | Leave as is | M2 |
 | OD-4 | Hosting [M] | Any static host. The design works on all of them | M6 |
 | OD-7 | Instant confirmation on Easy only (S1) | Yes | M3 |
 | OD-8 | Free-play XP with a daily cap (S5) | Yes, 5 per day | M5 |
@@ -326,7 +329,7 @@ Work proceeds on the default unless the owner says otherwise. None blocks M1.
 | OD-13 | Add the content track to the roadmap (S8) | Yes | M2 |
 | OD-14 | Touch input: in-game or system keyboard | **No default.** Decided from the M3 prototype results | During M3 |
 
-Licensing decisions LD-1 to LD-6 are in §11.
+Licensing decisions are in §11.6. LD-1, LD-2 and LD-4 are decided (§9.1).
 
 ## 10. Definition of success for the first release
 
@@ -338,17 +341,18 @@ Licensing decisions LD-1 to LD-6 are in §11.
 
 ## 11. Licensing and content provenance
 
-This section states facts and open decisions. **No licence has been chosen, and none will be added without the owner's instruction.** It is not legal advice. Each subject is separate: choosing a licence for the code does not license the puzzles, and the reverse.
+This section states facts, the owner's decisions and what is still open. It is not legal advice. Each subject is separate: **the MIT License for the code does not license the puzzles.**
 
 ### 11.1 Source code
 
-- The repository is public and has no licence file [V]. According to GitHub's documentation, default copyright then applies: the owner keeps all rights, and others may view and fork the repository on GitHub but gain no general right to use it.
-- Runtime packages declare MIT, ISC or Unlicense terms [V]. Whatever licence is chosen, their notices must accompany the released app.
+- **Confirmed: MIT License.**
+- The `LICENSE` file is not in the repository yet, because the name of the copyright holder is missing [M]. According to GitHub's documentation, default copyright applies while there is no licence file, so the decision takes practical effect with that file.
+- Runtime packages declare MIT, ISC or Unlicense terms [V]. Their notices must accompany the released app.
 
 ### 11.2 Puzzles and clues
 
+- **Confirmed: All Rights Reserved.** This covers puzzles, clues, the answer bank and the daily schedule. Details: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §7.
 - Clues are original wording and never copied from published crosswords.
-- Puzzles and clues are content, not code, and can have different terms.
 - If clues are drafted with AI (OD-2), protection may be limited. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, selection or modification can. Other countries differ. Each entry therefore records whether it was drafted by a person or by AI, and who edited it.
 
 ### 11.3 Word sources
@@ -372,9 +376,9 @@ This section states facts and open decisions. **No licence has been chosen, and 
 
 | ID | Decision | Needed by |
 |---|---|---|
-| LD-1 | Source-code licence, or an explicit statement that none is granted | Before public release |
-| LD-2 | Terms for puzzles and clues, separate from the code | Before puzzle content is pushed to the public repository (M2), or make it private first (OD-3) |
-| LD-3 | Whether AI-drafted clues are acceptable given 11.2, and how much human editing is required | M2, together with OD-2 |
-| LD-4 | Whether any external word source may be used | M2; default is none |
+| LD-1 | **Confirmed:** MIT License. Still needed: the copyright holder's name for the `LICENSE` file [M] | Name: before the file is added |
+| LD-2 | **Confirmed:** All Rights Reserved, in a public repository | Decided |
+| LD-3 | AI drafts are accepted, each only after the owner's explicit approval (**Confirmed**). Still open: whether a minimum of human editing is wanted, given §11.2 | Before the first content push (M2) |
+| LD-4 | **Confirmed:** no external word source | Decided |
 | LD-5 | Font: system fonts, or a named font after a licence check | M4, together with OD-11 |
 | LD-6 | Origin and terms of icons, images and logo; name check | M4 for use, confirmed before public release |
