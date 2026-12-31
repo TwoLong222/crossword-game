@@ -1,8 +1,8 @@
 # Product Requirements: Crossword Game
 
-Milestone 0 document. Status: **awaiting owner review**. Date: 2026-12-31.
+Milestone 0 document, revision 2. Status: **approved by the owner on 2026-12-31**.
 
-**Labels:** [V] verified by inspection or execution · [P] proposed · [A] assumption · [M] missing, needs the owner.
+**Labels:** [V] verified by inspection or execution · [P] proposed · [A] assumption · [M] missing, needs the owner. **Confirmed** marks an owner decision from the Milestone 0 review (§9.1).
 **Source:** the owner's "Product Specification & Project Blueprint" v1.0, cited as "Spec §n".
 Unlabelled requirements restate the Spec. Anything this document adds or interprets is labelled.
 
@@ -16,7 +16,7 @@ A standalone crossword game for desktop and mobile web, installable as a PWA. Pl
 
 **Not in this product:** any LexiFlow code, database, authentication, vocabulary or review history; spaced repetition; language-learning features (Spec §1.2).
 
-**Not in the first release [P]:** accounts, cloud sync, leaderboards, multiplayer, purchases, ads, analytics, a player-facing puzzle editor.
+**Not in the first release:** accounts and any backend (**Confirmed**); cloud sync, leaderboards, multiplayer, purchases, ads, analytics and a player-facing puzzle editor [P].
 
 ### Release targets
 
@@ -25,6 +25,7 @@ A standalone crossword game for desktop and mobile web, installable as a PWA. Pl
 | Campaign | 5 chapters × 10 levels = 50 puzzles. Data-driven, not hard-coded |
 | Daily challenge | 90 scheduled days at launch, then a defined rotation (§5.2) [P] |
 | Free play | 3 difficulties, several themed packs, generated on the device |
+| Progress file | Export and import of all progress as JSON (**Confirmed**) |
 | Browsers | Current Chrome, Edge, Firefox and Safari, "where practical" |
 
 ## 2. Players [A]
@@ -43,10 +44,11 @@ A standalone crossword game for desktop and mobile web, installable as a PWA. Pl
 6. **Offline.** With the app opened online at least once, the campaign, free play and already-downloaded dailies all work. A daily that was never downloaded shows an explanation, not an error.
 7. **App update.** A new version is announced and applied only when the player accepts, never in the middle of a puzzle.
 8. **Storage unavailable.** (e.g. blocked by the browser) The game is playable, with a persistent notice that progress will not be saved.
+9. **Moving or protecting progress.** Settings → *Export progress* saves a file → on another device or after data loss, *Import progress* → the app checks the file and shows what it contains → *Merge* or *Replace* → a backup is made, then the import is applied. *Undo last import* is available afterwards.
 
 ## 4. Problems found in the Spec, and proposed resolutions
 
-These are places where the Spec's rules conflict or leave a gap. Each needs the owner's agreement because it changes how the game plays.
+These are places where the Spec's rules conflict or leave a gap. Each changes how the game plays. The review approved the product direction in principle but did not address these individually, so they are the working baseline and can still be changed before the milestone that builds them. Those tied to an open decision are listed in §9.2.
 
 | # | Problem | Proposed resolution [P] |
 |---|---|---|
@@ -56,7 +58,7 @@ These are places where the Spec's rules conflict or leave a gap. Each needs the 
 | S4 | **Three stars require "accuracy" (§7.1), which is never defined.** | Same definition, §5.5. |
 | S5 | **XP "exactly once for each eligible completion" (§7.2), but generated puzzles never run out**, so free play is an XP farm. | Reduced XP, at most 5 rewarded free-play puzzles per UTC day. |
 | S6 | **"No unintended word is created by adjacent cells" (§9.4) and the seed-and-intersect algorithm (§9.3) describe a free-form grid**, not a dense newspaper grid. | Adopt free-form explicitly. Words interlock, many letters belong to only one word, and there is no symmetry. |
-| S7 | **"Users changing devices" (§3.2), but the first release is local-only.** | The daily *puzzle* is identical on every device. *Progress* does not follow the player until cloud sync exists. The UI says so. |
+| S7 | **"Users changing devices" (§3.2), but the first release is local-only.** | The daily *puzzle* is identical on every device. *Progress* does not follow automatically; the player can move it with an exported file. The UI says so. |
 | S8 | **The roadmap (§15) has no content work**, though 50 levels, dailies and packs need a large reviewed clue bank. | Add a parallel content track. See the implementation plan. |
 | S9 | **"Levels └── Puzzles" (§3.1) may mean several puzzles per level.** | One puzzle per level [A]. |
 | S10 | **XP has no stated purpose.** | Show the total only. Player levels are left as an open decision. |
@@ -74,28 +76,52 @@ All numbers here are proposed starting values [P]. They live in configuration, n
 
 ### 5.2 Daily challenge
 
-- The day runs from **00:00 to 24:00 UTC**, worldwide. The identity is the UTC date, e.g. `2027-03-14`. The screen shows the time left until the next puzzle in local terms.
+**Which puzzle is today's**
+
+- The day runs from **00:00 to 24:00 UTC**, worldwide (**Confirmed**). The challenge is identified by the UTC date, e.g. `2027-03-14`, never by the player's local date.
 - Each date maps to one pre-generated, reviewed puzzle in a published schedule. **A published date never changes to a different puzzle.** Clue typos may be corrected.
 - After the schedule ends, dates rotate through the frozen first 90 puzzles, so all devices still agree.
-- When online, the app corrects a wrong device clock using the web server's time. Offline it uses the device clock plus the last known correction. Without a trusted server, a player who deliberately changes their clock while offline cannot be stopped. That only affects their own local streak.
-- The reward is granted once per date. The streak counts consecutive UTC dates. A daily started before midnight UTC counts for its own date if finished within 120 minutes after it.
-- Past dailies cannot be started for credit. A browsable archive is out of scope.
+- Device, browser, language, time zone and progress have no influence on the choice.
 
-### 5.3 Difficulty
+**What the player sees**
+
+- A countdown to the next puzzle, and the reset time in their own time zone, correct through daylight-saving changes. Example: "New puzzle in 5 h 12 min (7:00 AM GMT+7)".
+- The challenge named by its UTC date. In the Americas the new challenge appears the previous evening, so its name can be a day ahead of the local calendar. A short note explains that days change at midnight UTC.
+
+**Wrong clocks.** When online, the app corrects a wrong device clock using the web server's time. Offline it uses the last known correction. Without a trusted server, a player who deliberately changes their clock while offline cannot be stopped. That only affects their own local streak.
+
+**Rewards and streak**
+
+- The reward is granted once per date. The streak counts consecutive UTC dates.
+- A daily started before midnight UTC stays open, and counts for its own date if finished within 120 minutes after it [P].
+- Past dailies cannot be started for credit. A browsable archive is out of scope [P].
+
+### 5.3 Difficulty and size
+
+Difficulty and size are separate choices. Difficulty sets the vocabulary, clues and density:
 
 | | Easy | Medium | Hard |
 |---|---|---|---|
-| Maximum grid | 9×9 | 11×11 | 13×13 |
-| Words | 7–10 | 11–15 | 15–20 |
-| Answer length | 3–7 | 3–9 | 4–12 |
+| Default size (campaign, daily) | Small | Medium | Large |
+| Answer length, limited by the grid | 3–7 | 3–9 | 4–12 |
 | Familiarity tier (1 common – 5 rare) | 1–2 | 1–3 | 2–5 |
 | Clue style | Direct | Direct, indirect | Indirect, oblique |
 | Minimum share of letters that are crossed | 28% | 24% | 20% |
+| Difficulty index band (0–1000) | 0–279 | 280–499 | 500–1000 |
 | Correct words confirmed instantly | Yes | No | No |
+
+| | Small | Medium | Large |
+|---|---|---|---|
+| Maximum grid | 9×9 | 11×11 | 13×13 |
+| Words | 7–10 | 11–15 | 15–20 |
 
 **Why 13 columns is the limit:** at 320 px wide with 4 px margins, 13 columns give exactly 24 px cells, the WCAG 2.2 AA minimum target size. A 14th column falls below it.
 
-A puzzle's difficulty comes from a weighted index of familiarity, clue style, word length, crossings and word count, never from grid size alone. A puzzle whose index falls outside its label's band is rejected. Free-play size options are Small (9), Medium (11) and Large (13), limited to combinations proven to generate reliably.
+**Difficulty index.** Weighted from familiarity (35%), clue style (30%), word length (15%), scarcity of crossings (12%) and word count (8%). A puzzle outside its label's band is rejected. Formula: technical design §5.5.
+
+**Layout quality.** Every grid must also meet minimums for crossings, fill, compactness and across/down balance. Free play, and only free play, may accept slightly lower layout minimums (for example 25% instead of 28% crossed letters on Easy) before falling back; difficulty and validity are never relaxed. Formulas, weights and gates: technical design §5.3 and §5.6.
+
+**Free play** offers only the combinations of difficulty, size and pack that passed the benchmarks (technical design §5.11). None has been measured yet. If generation fails, the player gets a ready-made puzzle and is told so.
 
 ### 5.4 Grid, input and navigation
 
@@ -115,7 +141,7 @@ A puzzle's difficulty comes from a weighted index of familiarity, clue style, wo
 
 - Confirmed and revealed cells are **locked** against editing, which prevents overwriting completed words.
 - Input accepts A–Z. Answers contain no spaces, digits or punctuation. The clue shows word breaks for multi-word answers, e.g. "(3,5)".
-- Touch devices use an **in-game keyboard** rather than the system one.
+- **Touch typing is provisional.** The preferred initial design is an in-game keyboard; the alternative is the phone's own keyboard. Both are prototyped and tested in M3, and the owner decides after reviewing the results (OD-14). The behaviour in the table above applies to either.
 - Clue, grid and clue-bar selection are one piece of state, so they cannot disagree.
 
 ### 5.5 Completion and accuracy
@@ -184,6 +210,29 @@ A puzzle's difficulty comes from a weighted index of familiarity, clue style, wo
 - One unfinished session is kept per level, one per daily date and one for free play. Starting a new free-play puzzle over an unfinished one asks first.
 - Restart begins a new session with an empty grid and zero time. It never affects earned rewards.
 
+### 5.12 Progress export and import
+
+**Confirmed** for the first public release, delivered in M6. Limits marked [P] are proposals. File format, merge rules and transactions: technical design §7.6.
+
+- **Export** saves all progress to one JSON file: level results, daily history, completions, rewards, achievements, unfinished puzzles and settings. The file carries version numbers and an integrity check.
+- **Check first.** An import is fully validated before anything changes. The player sees a comparison of current and imported progress.
+- **Merge** (default) combines both: best results are kept, histories are joined, and no reward is counted twice. **A merge never lowers total XP, stars or best results.** Importing the same file again changes nothing.
+- **Replace** makes progress equal to the file, after a second confirmation. It can lower XP and stars, and the confirmation says so when it would.
+- **Backup.** The current progress is always backed up and the backup verified first. If that is impossible, the import does not run. The three newest backups are kept [P].
+- **All or nothing.** An import either applies completely or changes nothing, even if the browser closes during it.
+- **Undo last import** restores the backup.
+
+| File problem | What the player is told | Effect on progress |
+|---|---|---|
+| Not JSON, or not a file from this game | "This is not a Crossword Game progress file" | None |
+| Damaged, edited or incomplete | "This file is damaged or incomplete" | None. No partial import |
+| From a newer app version | "Update the app, then try again" | None |
+| From an older version | Converted automatically | Normal import |
+| Contains unknown levels or puzzles | Imported and kept, with a note | Normal import |
+| Too large (over 20 MB [P]) | "This file is too large" | None |
+
+The app suggests an export after the 1st, 10th and every 25th completed campaign level [P], can be dismissed, and explains that the built-in backups do not survive the browser deleting its data.
+
 ## 6. Functional requirements
 
 "M" is the milestone that delivers it.
@@ -202,7 +251,7 @@ A puzzle's difficulty comes from a weighted index of familiarity, clue style, wo
 | FR-10 | Campaign with unlocking, locked states and current-level highlight | 3.1, 10.2 | 4 |
 | FR-11 | Rewards granted exactly once, even after a crash, double click or second tab | 7.2, 12 | 4 |
 | FR-12 | Achievements evaluated independently of the UI | 8 | 4 |
-| FR-13 | Same daily puzzle on every device for a UTC date | 3.2 | 5 |
+| FR-13 | Same daily puzzle on every device for a UTC date, in every time zone (§5.2) | 3.2 | 5 |
 | FR-14 | Free play by difficulty, size and pack, with no effect on the campaign | 3.3 | 5 |
 | FR-15 | Bounded generation, with validation before play and a prebuilt fallback | 9 | 2, 5 |
 | FR-16 | Every puzzle validated: curated at build time, generated at run time | 9.4 | 2 |
@@ -211,56 +260,121 @@ A puzzle's difficulty comes from a weighted index of familiarity, clue style, wo
 | FR-19 | Installable, with offline play of bundled and downloaded content | 2.2, 11.2 | 6 |
 | FR-20 | Player-controlled updates | 2.2 | 6 |
 | FR-21 | Clear loading, error, offline and storage-unavailable states | 13.4 | 1, 3, 5, 6 |
+| FR-22 | Export all progress to a versioned JSON file (§5.12) | Owner review | 6 |
+| FR-23 | Import with prior validation, merge or replace, verified backup, no partial result, and undo (§5.12) | Owner review | 6 |
+| FR-24 | Countdown and reset time in the player's time zone (§5.2) | Owner review | 5 |
+| FR-25 | Third-party notices and credits readable in the app [P] | – (§11) | 7 |
 
 ## 7. Non-functional requirements
 
-Targets are proposed [P] and measured in the stated conditions.
+These are proposed targets [P], **not results**. The only measurements so far are the bundle sizes in NFR-01. Each is measured in the milestone named in the implementation plan.
 
 | ID | Requirement |
 |---|---|
-| NFR-01 | Initial JavaScript ≤ 130 KB gzipped. A bare skeleton of the proposed stack measured 73 KB [V] |
+| NFR-01 | Initial JavaScript ≤ 130 KB gzipped. **M1 measurement: 75 KB** at the first M1 build, 76 KB after the M1 review fixes [V]. No puzzle code is included yet |
 | NFR-02 | Largest Contentful Paint ≤ 2.5 s in Lighthouse's simulated mobile profile |
 | NFR-03 | Key press to painted letter ≤ 50 ms at p95 on a 13×13 grid with 4× CPU throttling |
-| NFR-04 | Generation p95 ≤ 150 / 400 / 1,000 ms (Easy / Medium / Hard) in the reference container, off the main thread. The hard limit is 5 s, then fallback |
+| NFR-04 | Generation p95 ≤ 150 / 400 / 1,000 ms (Small / Medium / Large grids) in the reference container, off the main thread. The hard limit is 5 s, then fallback |
 | NFR-05 | Abrupt tab closure loses at most the last keystroke and 5 s of timer |
 | NFR-06 | WCAG 2.2 AA: keyboard-only play, screen-reader labels, contrast, 24 px targets, reduced motion |
 | NFR-07 | Layout works from 320 px wide upward, portrait and landscape |
 | NFR-08 | No third-party requests at run time, and no personal data collected |
 | NFR-09 | Engine, game rules and progression have no UI or browser dependency, enforced by tooling |
 | NFR-10 | Repeatedly opening and closing puzzles leaks no listeners, timers or workers |
+| NFR-11 | Free-play generation: failure rate ≤ 1% for every combination offered, shown by the sampling method in technical design §5.11 |
 
 ## 8. Content requirements
 
 Content is the largest non-technical dependency.
 
+- **Curated and human-reviewed.** Every campaign and daily puzzle is reviewed by a person before release (**Confirmed**).
 - **Volume estimate.** The 50 levels hold about 650 clue placements (15×9 + 20×13 + 15×17). Ninety dailies add roughly 1,170. A bank of about **1,200 reviewed answer entries** would keep repetition modest [P].
-- **Each entry has:** answer, one or more clues with a style rating, familiarity tier, pack tags, provenance and review status.
-- **Clue rules:** original wording; must not contain the answer or an obvious form of it; no offensive terms; no facts that go out of date; American spelling [A].
+- **Each entry has:** answer, one or more clues with a style rating, familiarity tier, word family, pack tags, provenance and review status.
+- **Clue rules:** original wording; must not contain the answer or an obvious form of it; no offensive terms; no facts that go out of date; American spelling (**Confirmed**).
 - **Uniqueness.** We can prove that a grid is consistent and that the stored answers complete it. We cannot prove that no other answer fits a clue, so the game makes no such claim. Review looks for ambiguous clues.
-- **Licensing.** Clues are not copied from any published crossword. Princeton states WordNet may be used commercially under its licence, with its notice retained. The sources on SUBTLEX word-frequency data contradict each other on commercial use, so it is **not used**, even though an npm package of it is labelled ISC. Tiers are assigned editorially.
+- **Provenance and licensing:** §11.
 
-## 9. Open product decisions
+## 9. Product decisions
 
-Work proceeds on the default unless the owner says otherwise.
+### 9.1 Confirmed in the Milestone 0 review
+
+React 19, TypeScript 6 and Vite 8; the modular architecture, with engine and rules independent of React and the browser; three modes; curated, human-reviewed campaign and daily puzzles; deterministic, locally generated free play; PWA with offline support; IndexedDB through `idb`. Also:
+
+| ID | Decision |
+|---|---|
+| OD-1 | English interface and puzzles, American spelling, A–Z |
+| OD-5 | Daily boundary at 00:00 UTC |
+| OD-6 | No accounts and no backend in the first release |
+| OD-10 | JSON export and import in the first public release, built in M6 |
+
+These are not reopened without a concrete technical blocker.
+
+### 9.2 Still open
+
+Work proceeds on the default unless the owner says otherwise. None blocks M1.
 
 | ID | Decision | Default | Needed by |
 |---|---|---|---|
-| OD-1 | Language of interface and puzzles [M] | English, American spelling, A–Z | M1 |
-| OD-2 | Who writes and approves about 1,200 clues [M] | Claude drafts original entries, the owner reviews | M2 |
-| OD-3 | The GitHub repository is **public** [V], so all answers and clues are readable, and there is no licence file [V] | Leave as is; no licence is added without instruction | M2 |
+| OD-2 | Who writes about 1,200 clues, and who reviews them [M] | Claude drafts, the owner reviews | M2 |
+| OD-3 | The GitHub repository is **public** [V], so all answers and clues are readable | Leave as is | M2 |
 | OD-4 | Hosting [M] | Any static host. The design works on all of them | M6 |
-| OD-5 | Daily boundary | 00:00 UTC | M5 |
-| OD-6 | Local-only first release, without accounts | Yes | M1 |
 | OD-7 | Instant confirmation on Easy only (S1) | Yes | M3 |
 | OD-8 | Free-play XP with a daily cap (S5) | Yes, 5 per day | M5 |
 | OD-9 | Whether XP leads to player levels (S10) | Total only | M4 |
-| OD-10 | Export/import of progress as a file. Not in the Spec, but the only protection against browser data loss without accounts | Recommended; **not built unless approved** | M6 |
 | OD-11 | Final name, logo and visual identity [M] | Placeholder "Crossword Game" | M4 |
 | OD-12 | Time limits affect ★★ and ★★★, which disadvantages some players. Offer an untimed mode? | Not in the first release | M4 |
 | OD-13 | Add the content track to the roadmap (S8) | Yes | M2 |
+| OD-14 | Touch input: in-game or system keyboard | **No default.** Decided from the M3 prototype results | During M3 |
+
+Licensing decisions LD-1 to LD-6 are in §11.
 
 ## 10. Definition of success for the first release
 
 - All FRs are delivered, and all NFRs are measured and met or explicitly waived by the owner.
 - 50 campaign levels, 90 dailies and the fallback pool all pass automated validation and human review.
 - A player can install the app, go offline, complete a campaign level, close the browser and find everything intact.
+- A player can export their progress, import it into an empty browser and find the same levels, stars, XP, streak and achievements.
+- Every licensing decision in §11 marked "before public release" is resolved.
+
+## 11. Licensing and content provenance
+
+This section states facts and open decisions. **No licence has been chosen, and none will be added without the owner's instruction.** It is not legal advice. Each subject is separate: choosing a licence for the code does not license the puzzles, and the reverse.
+
+### 11.1 Source code
+
+- The repository is public and has no licence file [V]. According to GitHub's documentation, default copyright then applies: the owner keeps all rights, and others may view and fork the repository on GitHub but gain no general right to use it.
+- Runtime packages declare MIT, ISC or Unlicense terms [V]. Whatever licence is chosen, their notices must accompany the released app.
+
+### 11.2 Puzzles and clues
+
+- Clues are original wording and never copied from published crosswords.
+- Puzzles and clues are content, not code, and can have different terms.
+- If clues are drafted with AI (OD-2), protection may be limited. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, selection or modification can. Other countries differ. Each entry therefore records whether it was drafted by a person or by AI, and who edited it.
+
+### 11.3 Word sources
+
+- The bank is written entry by entry. No external word list or dictionary has been imported [V].
+- WordNet: Princeton states that commercial use is allowed under its licence, with the notice kept. It is a possible reference, **not adopted**.
+- SUBTLEX word frequencies: sources contradict each other on commercial use, even though an npm package of the data is labelled ISC. **Excluded** unless its terms are clarified.
+- Any other list needs a recorded licence check before use. Familiarity tiers are assigned editorially.
+
+### 11.4 Fonts
+
+- No font has been chosen. System fonts need no font licence and are the working assumption until OD-11 [P].
+- If a font is bundled, its licence travels with it. Many open fonts, for example the npm package of Inter [V], use the SIL Open Font License, which asks for its notice to be included and may restrict font names on modified versions. Check the exact terms, including for reduced character sets, before use.
+
+### 11.5 Icons, images and logo
+
+- Only a placeholder favicon exists, drawn for the project with AI and recorded in `public/ASSETS.md`. Each file needs a recorded author, origin and licence. AI-generated images raise the same questions as §11.2.
+- The game's name and logo should be checked for conflicts with existing trademarks before release.
+
+### 11.6 Decisions for the owner
+
+| ID | Decision | Needed by |
+|---|---|---|
+| LD-1 | Source-code licence, or an explicit statement that none is granted | Before public release |
+| LD-2 | Terms for puzzles and clues, separate from the code | Before puzzle content is pushed to the public repository (M2), or make it private first (OD-3) |
+| LD-3 | Whether AI-drafted clues are acceptable given 11.2, and how much human editing is required | M2, together with OD-2 |
+| LD-4 | Whether any external word source may be used | M2; default is none |
+| LD-5 | Font: system fonts, or a named font after a licence check | M4, together with OD-11 |
+| LD-6 | Origin and terms of icons, images and logo; name check | M4 for use, confirmed before public release |

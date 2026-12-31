@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Solve crossword puzzles on desktop and mobile." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Crossword Game</title>
+    <!-- Both run before the game's own code. See the comments in each file. -->
+    <script src="/theme-init.js"></script>
+    <script src="/startup-fallback.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <main id="startup-error" hidden>
+      <div role="alert">
+        <h1>The game could not start</h1>
+        <p>Part of the game did not load. Check your internet connection, then reload. If this keeps happening, update your browser.</p>
+      </div>
+      <button type="button" id="startup-reload">Reload</button>
+    </main>
+    <noscript>Crossword Game needs JavaScript to run.</noscript>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>
