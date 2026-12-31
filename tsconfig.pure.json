@@ -1,0 +1,11 @@
+{
+  // The rule modules, compiled without DOM or Node types: using `window` here is a type error.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/pure.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/engine", "src/config", "src/game", "src/progression"],
+  "exclude": ["src/**/*.test.ts"]
+}
