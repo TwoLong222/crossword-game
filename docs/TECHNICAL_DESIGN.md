@@ -14,7 +14,7 @@ Checked during Milestone 0 on 2026-12-31. The first two rows were updated later.
 | Fact | How |
 |---|---|
 | The repository was empty when the project started. The approved documents and Milestone 1 are on `main` since 2026-12-31 | `git log --all`, `git ls-remote`, working tree |
-| The repository is public, with default branch `main`. It has no `LICENSE` file yet | GitHub API |
+| The repository is public, with default branch `main` | GitHub API |
 | Node 22.24.0, npm 10.9.9, 4 CPU cores, 15 GB RAM | Command output |
 | Chromium is preinstalled. Firefox and WebKit can be downloaded since the owner allowed Playwright's two download hosts on 2026-12-31. WebKit also needs `playwright install-deps webkit`. Both must be reinstalled in each new container | Installed and launched both |
 | The proposed stack installs, type-checks, lints, tests and builds together. A built page ran React, hash routing, a module worker, IndexedDB and Valibot in Chromium 159, Firefox 155 and WebKit 26.6. Firefox and WebKit also expose Web Locks, `storage.persist` and service workers | Throwaway project outside the repository |
@@ -636,8 +636,8 @@ What must be decided is in PRD §11. This section covers how the facts are recor
 
 | Subject | Record | Automatic check |
 |---|---|---|
-| Source code: MIT | `LICENSE`, with a note that it does not cover `content/`. Waiting for the copyright holder's name | Release gate fails while the file is missing |
+| Source code: MIT | `LICENSE` | Release gate fails if the file is missing |
 | Runtime dependencies | `THIRD_PARTY_NOTICES`, generated from the lockfile and available in the app | A new or unknown licence fails the check until reviewed |
-| Clues and puzzles: All Rights Reserved | Notice in `content/`; `provenance` and `review` on every clue ([CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §3) | Missing provenance or review fails the content build |
+| Clues and puzzles: All Rights Reserved | `LICENSE-CONTENT.md`; notice in `content/`; `provenance` and `review` on every clue ([CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §3) | Missing provenance or review fails the content build |
 | Word sources | `content/SOURCES.md`: name, version, address, licence text, what was taken | Every `sourceId` must exist there |
 | Fonts, icons, images | `public/ASSETS.md`: author, origin, licence, changes made | Every file in `public/` must be listed |

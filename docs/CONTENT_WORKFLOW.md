@@ -78,7 +78,8 @@ All must be true:
 - [ ] The owner has approved this workflow.
 - [x] The content terms are decided: All Rights Reserved (LD-2).
 - [x] The repository's visibility is decided: public (OD-3).
-- [ ] A notice with those terms stands in `content/`, and `LICENSE` says that it does not cover that folder.
+- [x] `LICENSE-CONTENT.md` states those terms and that the MIT License does not cover content.
+- [ ] The `content/` folder has a notice pointing to it.
 - [ ] Every clue in the push is `approved` and has complete provenance.
 - [ ] The owner has approved that specific push.
 
@@ -88,18 +89,18 @@ A check that fails on unapproved clues or missing provenance will be added with 
 
 | Subject | Terms |
 |---|---|
-| Source code | MIT License (LD-1) |
-| Puzzles, clues, answer bank and daily schedule | **All Rights Reserved** (LD-2). Not covered by the MIT License |
+| Source code | MIT License (LD-1): [`LICENSE`](../LICENSE) |
+| Puzzles, clues, answer bank and daily schedule | **All Rights Reserved** (LD-2): [`LICENSE-CONTENT.md`](../LICENSE-CONTENT.md). Not covered by the MIT License |
 | Repository | Public (OD-3) |
 
 This is a record of the owner's decisions, not legal advice. What follows from them:
 
 - Anyone can read content in the public repository, and players receive it with the game. Neither gives permission to reuse it.
 - GitHub's terms let other users view and fork a public repository on GitHub, content included.
-- The boundary must be visible in the files, because readers often assume that one license covers a whole repository: a notice in `content/`, a sentence in the README, and a clear scope next to the MIT text.
+- The boundary must be visible in the files, because readers often assume that one license covers a whole repository: `LICENSE-CONTENT.md`, a notice in `content/`, and a sentence in the README. The `LICENSE` file keeps the unchanged MIT text, so that tools recognize it.
 - Protection of wording that is purely AI-drafted may be weak. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, or creative selection, arrangement and modification, can. Other countries differ (PRD §11.2). The record in §3 keeps apart what was drafted by AI, what a person selected and what a person rewrote.
 
-**Still to do:** the `LICENSE` file. The MIT text needs a year and the name of the copyright holder, and the owner has not yet said which name to use [M].
+The copyright holder is named as `TwoLong222`, as decided by the owner.
 
 Considered and not chosen: keeping content in a private repository, and publishing it under an open content license.
 

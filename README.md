@@ -51,5 +51,5 @@ Later milestones add more modules. The full plan is in the [Technical Design, §
 
 ## License
 
-- **Source code:** MIT License. The `LICENSE` file will follow once the copyright holder's name is confirmed.
-- **Puzzles, clues and other game content:** All Rights Reserved. The MIT License does not cover them.
+- **Source code:** [MIT License](LICENSE).
+- **Puzzles, clues, answers and the daily schedule:** [All Rights Reserved](LICENSE-CONTENT.md). The MIT License does not cover them.

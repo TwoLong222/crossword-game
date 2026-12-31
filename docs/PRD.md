@@ -345,13 +345,12 @@ This section states facts, the owner's decisions and what is still open. It is n
 
 ### 11.1 Source code
 
-- **Confirmed: MIT License.**
-- The `LICENSE` file is not in the repository yet, because the name of the copyright holder is missing [M]. According to GitHub's documentation, default copyright applies while there is no licence file, so the decision takes practical effect with that file.
+- **Confirmed: MIT License**, with `TwoLong222` as the copyright holder: [`LICENSE`](../LICENSE).
 - Runtime packages declare MIT, ISC or Unlicense terms [V]. Their notices must accompany the released app.
 
 ### 11.2 Puzzles and clues
 
-- **Confirmed: All Rights Reserved.** This covers puzzles, clues, the answer bank and the daily schedule. Details: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §7.
+- **Confirmed: All Rights Reserved.** This covers puzzles, clues, the answer bank and the daily schedule. Terms: [`LICENSE-CONTENT.md`](../LICENSE-CONTENT.md). Details: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §7.
 - Clues are original wording and never copied from published crosswords.
 - If clues are drafted with AI (OD-2), protection may be limited. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, selection or modification can. Other countries differ. Each entry therefore records whether it was drafted by a person or by AI, and who edited it.
 
@@ -376,7 +375,7 @@ This section states facts, the owner's decisions and what is still open. It is n
 
 | ID | Decision | Needed by |
 |---|---|---|
-| LD-1 | **Confirmed:** MIT License. Still needed: the copyright holder's name for the `LICENSE` file [M] | Name: before the file is added |
+| LD-1 | **Confirmed:** MIT License, copyright holder `TwoLong222` | Decided |
 | LD-2 | **Confirmed:** All Rights Reserved, in a public repository | Decided |
 | LD-3 | AI drafts are accepted, each only after the owner's explicit approval (**Confirmed**). Still open: whether a minimum of human editing is wanted, given §11.2 | Before the first content push (M2) |
 | LD-4 | **Confirmed:** no external word source | Decided |
