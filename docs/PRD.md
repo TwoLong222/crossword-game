@@ -288,9 +288,10 @@ These are proposed targets [P], **not results**. The only measurements so far ar
 Content is the largest non-technical dependency.
 
 - **Curated and human-reviewed.** Every campaign and daily puzzle is reviewed by a person before release (**Confirmed**).
-- **Volume estimate.** The 50 levels hold about 650 clue placements (15×9 + 20×13 + 15×17). Ninety dailies add roughly 1,170. A bank of about **1,200 reviewed answer entries** would keep repetition modest [P].
-- **Each entry has:** answer, one or more clues with a style rating, familiarity tier, word family, pack tags, provenance and review status.
-- **Clue rules:** original wording; must not contain the answer or an obvious form of it; no offensive terms; no facts that go out of date; American spelling (**Confirmed**).
+- **Volume estimate.** The 50 levels hold about 650 clue placements (15×9 + 20×13 + 15×17). Ninety dailies add roughly 1,170. A bank of about **1,200 reviewed answer entries**, each with at least one approved clue, would keep repetition modest [P].
+- **Each answer entry has:** the answer, a familiarity tier, a word family, pack tags and one or more clues.
+- **Each clue has:** a stable ID, its text, a style rating, **its own review status and its own provenance**. The entry itself has neither. Only approved clues can be used. Data model: technical design §4.1.
+- **Clue rules:** drafted without consulting outside word lists, dictionaries, clue databases or published crosswords (§11.2); must not contain the answer or an obvious form of it; no offensive terms; no facts that go out of date; American spelling (**Confirmed**).
 - **Uniqueness.** We can prove that a grid is consistent and that the stored answers complete it. We cannot prove that no other answer fits a clue, so the game makes no such claim. Review looks for ambiguous clues.
 - **Provenance and licensing:** §11.
 
@@ -307,10 +308,11 @@ React 19, TypeScript 6 and Vite 8; the modular architecture, with engine and rul
 | OD-6 | No accounts and no backend in the first release |
 | OD-10 | JSON export and import in the first public release, built in M6 |
 | OD-2 | Claude drafts original clues; the owner reviews them. Decided on 2026-12-31, after M1. Rules: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) |
-| LD-4 | No external word lists and no copied clues. Decided on 2026-12-31, after M1 |
+| LD-4 | No external word lists, dictionaries, clue databases or published crosswords are consulted, and no clues are copied. Decided on 2026-12-31, clarified on 2027-01-01 |
 | OD-3 | The repository stays public, so all committed answers and clues are readable. Decided on 2026-12-31, after M1 |
 | LD-1 | Source code: MIT License. Decided on 2026-12-31, after M1 |
 | LD-2 | Puzzle and clue content: All Rights Reserved. Decided on 2026-12-31, after M1 |
+| LD-3 | AI-drafted clues are accepted after explicit approval of each clue, with no minimum of human rewriting. Decided on 2027-01-01 |
 
 These are not reopened without a concrete technical blocker.
 
@@ -329,7 +331,7 @@ Work proceeds on the default unless the owner says otherwise. None blocks M1.
 | OD-13 | Add the content track to the roadmap (S8) | Yes | M2 |
 | OD-14 | Touch input: in-game or system keyboard | **No default.** Decided from the M3 prototype results | During M3 |
 
-Licensing decisions are in §11.6. LD-1, LD-2 and LD-4 are decided (§9.1).
+Licensing decisions are in §11.6. LD-1 to LD-4 are decided (§9.1); LD-5 and LD-6 are open.
 
 ## 10. Definition of success for the first release
 
@@ -346,20 +348,22 @@ This section states facts, the owner's decisions and what is still open. It is n
 ### 11.1 Source code
 
 - **Confirmed: MIT License**, with `TwoLong222` as the copyright holder: [`LICENSE`](../LICENSE).
+- The notice says 2026-2027. The code was first published on 31 December 2026 [V], and work continues in 2027. `LICENSE-CONTENT.md` uses the same years.
 - Runtime packages declare MIT, ISC or Unlicense terms [V]. Their notices must accompany the released app.
 
 ### 11.2 Puzzles and clues
 
 - **Confirmed: All Rights Reserved.** This covers puzzles, clues, the answer bank and the daily schedule. Terms: [`LICENSE-CONTENT.md`](../LICENSE-CONTENT.md). Details: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §7.
-- Clues are original wording and never copied from published crosswords.
-- If clues are drafted with AI (OD-2), protection may be limited. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, selection or modification can. Other countries differ. Each entry therefore records whether it was drafted by a person or by AI, and who edited it.
+- Clues are drafted without consulting outside word lists, dictionaries, clue databases or published crosswords. This describes how they are made. It is **not proof** that a wording has never appeared elsewhere, or that AI output was not influenced by existing published wording.
+- **No minimum amount of human rewriting is required (Confirmed).** The owner's explicit approval of an individual clue is enough.
+- If clues are drafted with AI (OD-2), protection may be limited. The US Copyright Office's 2025 report says that prompts alone generally do not make output copyrightable, while sufficient human authorship, selection or modification can. Other countries differ. Each clue therefore records whether it was drafted by a person or by AI, keeps the AI's original wording, and names the person who edited it.
 
 ### 11.3 Word sources
 
 - The bank is written entry by entry. No external word list or dictionary has been imported [V].
-- WordNet: Princeton states that commercial use is allowed under its licence, with the notice kept. It is a possible reference, **not adopted**.
-- SUBTLEX word frequencies: sources contradict each other on commercial use, even though an npm package of the data is labelled ISC. **Excluded** unless its terms are clarified.
-- Any other list needs a recorded licence check before use. Familiarity tiers are assigned editorially.
+- WordNet: Princeton states that commercial use is allowed under its licence, with the notice kept. **Not used:** LD-4 rules it out.
+- SUBTLEX word frequencies: sources contradict each other on commercial use, even though an npm package of the data is labelled ISC. **Not used**, for that reason and under LD-4.
+- Using any outside source would need the owner to change LD-4 first, and a recorded licence check. Familiarity tiers are judgments, not taken from a list.
 
 ### 11.4 Fonts
 
@@ -377,7 +381,7 @@ This section states facts, the owner's decisions and what is still open. It is n
 |---|---|---|
 | LD-1 | **Confirmed:** MIT License, copyright holder `TwoLong222` | Decided |
 | LD-2 | **Confirmed:** All Rights Reserved, in a public repository | Decided |
-| LD-3 | AI drafts are accepted, each only after the owner's explicit approval (**Confirmed**). Still open: whether a minimum of human editing is wanted, given §11.2 | Before the first content push (M2) |
-| LD-4 | **Confirmed:** no external word source | Decided |
+| LD-3 | **Confirmed:** AI-drafted clues are accepted after the owner's explicit approval of each clue. No minimum of human rewriting | Decided |
+| LD-4 | **Confirmed:** no external word lists, dictionaries, clue databases or published crosswords | Decided |
 | LD-5 | Font: system fonts, or a named font after a licence check | M4, together with OD-11 |
 | LD-6 | Origin and terms of icons, images and logo; name check | M4 for use, confirmed before public release |

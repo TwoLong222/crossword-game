@@ -166,7 +166,7 @@ If both sides hold the same reward with different XP, the higher one is kept, so
 ## ADR-017: Separate licensing and provenance per kind of asset
 
 **Context.** Code, puzzles, word sources, fonts and images have different owners, rules and risks. Provenance is easy to record at creation and nearly impossible to reconstruct later.
-**Decision.** Record provenance per item from the first one and check it automatically (TD §13). Keep licence choices separate per subject. The owner chooses every licence. **Chosen on 2026-12-31: MIT for source code, All Rights Reserved for puzzles and clues, in one public repository.** Fonts, images and the logo are still open.
+**Decision.** Record provenance per item from the first one and check it automatically (TD §13). For clues the item is the individual clue, not the answer (TD §4.1). Keep licence choices separate per subject. The owner chooses every licence. **Chosen on 2026-12-31: MIT for source code, All Rights Reserved for puzzles and clues, in one public repository.** Fonts, images and the logo are still open.
 **Alternatives.** *One licence for the whole repository:* simple, but would also license the puzzles, perhaps unintentionally. *Deciding at release:* leaves no records to rely on.
 **Trade-offs.** A little extra work for every asset. Two sets of terms in one repository are easily misread, so the scope must be stated next to both.
 

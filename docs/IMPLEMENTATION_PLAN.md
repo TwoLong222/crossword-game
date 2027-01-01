@@ -46,11 +46,11 @@ M0 → M1 → M2 → M3a → [owner review] → M3b → M4 → M5 → M6 → M7 
 
 | Step | With | Output | Done when |
 |---|---|---|---|
-| C1 | M2 | Bank format and validator, ≥ 400 **reviewed** entries across tiers, lengths and at least 3 topics; `content/SOURCES.md` | Validator passes, including provenance; benchmarks run on this bank |
+| C1 | M2 | Bank format and validator, ≥ 400 **reviewed** entries (each with at least one approved clue) across tiers, lengths and at least 3 topics; `content/SOURCES.md` | Validator passes, including review status and provenance of every clue; benchmarks run on this bank |
 | C2 | M4 | Bank of ~800; 50 campaign puzzles | All validate; each marked reviewed by a person |
 | C3 | M5 | Bank of ~1,200; 90 dailies; packs; ≥ 10 fallback puzzles per difficulty and size offered | As above; every combination offered passes the benchmark at this bank version |
 
-The build rejects unreviewed puzzles in the campaign, daily and fallback sets. How clues are drafted, reviewed and released: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md). OD-2, OD-3, LD-1, LD-2 and LD-4 are decided; part of LD-3 is open. Pushing puzzle content to the public repository publishes it, so the gate in that document applies first.
+The build rejects unreviewed puzzles in the campaign, daily and fallback sets. How clues are drafted, reviewed and released: [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md). OD-2, OD-3 and LD-1 to LD-4 are decided. Pushing puzzle content to the public repository publishes it, so the gate in that document applies first.
 
 ## 5. Milestones
 
@@ -89,7 +89,7 @@ Four documents, no source code. **Approved** by the owner on 2026-12-31.
 
 ### M2: Puzzle engine
 
-**Needs:** M1 setup, OD-13, LD-3. Without C1 the engine can be built and tested on fixtures, but **not** benchmarked for acceptance.
+**Needs:** M1 setup, OD-13. Without C1 the engine can be built and tested on fixtures, but **not** benchmarked for acceptance.
 
 | Files | Purpose |
 |---|---|
@@ -241,7 +241,7 @@ Time and randomness are injected, so no test depends on the real date or on wait
 
 ## 7. What is needed next
 
-**To start M2:** the owner's go-ahead. **For its content part:** OD-13 (content track), the rest of LD-3 (human editing) and approved clues. The engine can be built on fixtures before these are settled.
+**To start M2:** the owner's go-ahead. **For its content part:** OD-13 (content track) and approved clues. The engine can be built on fixtures before these are settled.
 
 ## 8. Public release gate
 

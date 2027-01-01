@@ -1,19 +1,20 @@
 # Content Workflow: Clues and Puzzles
 
-Status: the rules in §1 and the terms in §7 are **Confirmed** by the owner. The detailed procedure in §2–§6 is **proposed**. Date: 2026-12-31.
+Status: the rules in §1 and the terms in §7 are **Confirmed** by the owner. The procedure in §2–§6 is **approved in principle** (2027-01-01); final approval comes with the pull request that contains it.
 Labels: [V] verified · [P] proposed · [A] assumption · [M] missing. **Confirmed** marks an owner decision. Decision IDs refer to [PRD.md](PRD.md) §9 and §11.6.
 
 This document describes how clues are written, reviewed and released. It contains no real clues.
 
-## 1. Rules set by the owner (Confirmed, 2026-12-31)
+## 1. Rules set by the owner (Confirmed, 2026-12-31, rule 7 added 2027-01-01)
 
 1. Claude drafts original clues. The owner reviews them.
-2. No external word lists, and no copying of existing crossword clues.
-3. Every entry carries its provenance.
+2. No external word lists, dictionaries, clue databases or published crosswords are consulted, and no existing crossword clues are copied.
+3. Every clue carries its own provenance.
 4. AI-drafted clues stay **unreviewed** until the owner explicitly approves them. Nothing else can change that status.
 5. No real clue content is pushed to the public repository until the content licensing and this workflow are documented.
 6. The repository stays public. Source code is under the MIT License. Puzzle and clue content is All Rights Reserved.
-7. The difficulty rules are not changed to fit individual clues. Clues that fit no level stay flagged (§8).
+7. No minimum amount of human rewriting is required. The owner's explicit approval of an individual clue is enough, and the owner may approve, edit or reject each one (2027-01-01).
+8. The difficulty rules are not changed to fit individual clues. Clues that fit no level stay flagged (§8).
 
 ## 2. Where content lives
 
@@ -29,34 +30,35 @@ Tests in the repository use made-up fixtures, never real clues.
 
 ## 3. Record for each clue
 
-Review and provenance belong to the **clue**, not to the answer, because one answer can have several clues of different origin.
+Every **clue** has its own stable ID, review status and provenance. The answer it belongs to has neither, because one answer can have several clues of different origin. The data model is defined once, in the [Technical Design](TECHNICAL_DESIGN.md) §4.1.
 
-```ts
-interface Clue {
-  id: string;                    // stable, never reused
-  text: string;
-  style: 1 | 2 | 3;              // direct, indirect, oblique
-  review: { status: 'unreviewed' | 'approved' | 'rejected'; by: string | null; on: string | null };
-  provenance: {
-    author: 'ai-draft' | 'human';
-    draftedBy: string; draftedOn: string;
-    sourceId: string;            // the batch, listed in content/SOURCES.md
-    externalSources: string[];   // empty unless LD-4 changes
-    editedBy: string | null;     // the person whose wording replaced the draft
-  };
-  flags?: string[];              // e.g. 'fits-no-difficulty-level'
-  note?: string;
-}
-```
+| Field | Use |
+|---|---|
+| `id` | Stable and never reused, so that decisions always refer to the same clue |
+| `text` | The current wording |
+| `review` | `unreviewed`, `approved` or `rejected`, with who decided and when |
+| `provenance.author` | Who wrote the first wording: `ai-draft` or `human` |
+| `provenance.draftText` | The AI's original wording. It is never changed, even after an edit |
+| `provenance.editedBy`, `editedOn` | The person whose wording replaced the draft, and when |
+| `provenance.externalSources` | Sources consulted while drafting. Empty by rule |
+| `flags`, `note` | Open points for the reviewer |
+
+How the origin of a wording is told apart:
+
+| Wording | `author` | `editedBy` | `draftText` |
+|---|---|---|---|
+| AI-drafted, approved as written | `ai-draft` | empty | Same as `text` |
+| Human-edited | `ai-draft` | the editor | The AI's wording; `text` is the editor's |
+| Human-written | `human` | empty | empty |
 
 An answer can be used only through clues whose status is `approved`.
 
 ## 4. Drafting
 
-- Written from general knowledge. No word list, dictionary file, clue database or published puzzle is consulted.
+- **Nothing outside is consulted during drafting:** no external word lists, dictionaries, clue databases or published crosswords.
 - Familiarity (1–5) and style are the drafter's judgment, for the reviewer to correct.
 - Known crossword puns are avoided. A clue built on a traditional riddle says so in its note.
-- **Limit of the claim.** Original drafting does not guarantee that a wording is unique. Short definitions can match a published clue by chance, and an AI model cannot fully trace what influenced a sentence. No search for matches has been made.
+- **What this does not prove.** The rule describes the process. It does not show that a wording has never appeared elsewhere, or that the AI's output was not influenced by existing published wording. An AI model is trained on large amounts of text and cannot trace what shaped a sentence, and short definitions can match by chance. No search for matches has been made. An empty `externalSources` therefore means "nothing was consulted", not "verified as unique".
 - Mechanical checks before review: letters A–Z, 3–12 letters, no duplicate answer or clue, no clue that repeats its answer, length, American spelling, complete provenance.
 
 ## 5. Review
@@ -64,10 +66,10 @@ An answer can be used only through clues whose status is `approved`.
 1. Claude sends a batch as a spreadsheet and as data.
 2. For each clue the owner chooses **Approve**, **Edit** (their own wording) or **Reject**. Blank means unreviewed.
 3. The owner returns the sheet. Partly reviewed sheets are fine.
-4. Claude transfers exactly those decisions, and records reviewer and date. An edit sets `editedBy` and approves the new wording only.
+4. Claude transfers exactly those decisions, and records reviewer and date for each clue. An edit puts the owner's wording in `text`, sets `editedBy` and `editedOn`, keeps the AI's wording in `draftText`, and approves the new wording only.
 5. Claude reports the counts and any clue it could not transfer.
 
-What counts as approval: a decision in the sheet, or a clear written statement naming the batch or the clues. Silence, a merged pull request, passing checks or an automated message do **not** count. If the text of an approved clue changes later, it returns to `unreviewed`.
+What counts as approval: the owner's decision on that individual clue, in the sheet or in a clear written statement that names the clue IDs. Silence, a merged pull request, passing checks or an automated message do **not** count. If the text of an approved clue changes later, it returns to `unreviewed`.
 
 The reviewer checks: true, clear, inoffensive, not dated, only one good answer of that length, fair familiarity, and not recognized from a published puzzle.
 

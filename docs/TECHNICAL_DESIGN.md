@@ -111,24 +111,49 @@ interface Puzzle {
   meta: { source: 'curated' | 'generated'; packId?: string; engineVersion: number;
           seed?: string; metrics: PuzzleMetrics;   // §5.3 and §5.5
           relaxed: boolean;                        // §5.6; always false for curated puzzles
-          reviewed: boolean };
+          reviewed: boolean };                     // the finished puzzle as a whole, by a person;
+                                                   // separate from the review of its clues
 }
 interface PuzzleWord {
   id: string;                  // '5A', '12D'
   number: number; direction: Direction; row: number; col: number;
   answer: string;              // A–Z only
-  clue: string;
+  clue: string;                // the text, copied when the puzzle is built
+  clueId: string | null;       // the Clue it came from; null only in test fixtures
   enumeration: string;         // '5' or '3,5'
 }
 interface Chapter { id: string; order: number; title: string; levels: Level[] }
 interface Level   { id: string; order: number; puzzleId: string }
 interface BankEntry {
   answer: string; enumeration: string; familiarity: 1|2|3|4|5;
-  clues: Clue[];               // text, style, review status and provenance: CONTENT_WORKFLOW.md §3
   family: string;              // shared by related forms, e.g. RUN, RUNS, RUNNER
-  packs: string[];             // usable only through clues whose status is 'approved'
+  packs: string[];
+  clues: Clue[];               // at least one; no review status or provenance at this level
+}
+interface Clue {
+  id: string;                  // stable, unique in the bank, never reused
+  text: string;                // the current wording
+  style: 1|2|3;                // direct, indirect, oblique
+  review: { status: 'unreviewed' | 'approved' | 'rejected';
+            by: string | null; on: string | null };
+  provenance: {
+    author: 'ai-draft' | 'human';                       // who wrote the first wording
+    draftedBy: string; draftedOn: string;
+    sourceId: string;                                   // the batch, listed in content/SOURCES.md
+    draftText: string | null;                           // the AI's wording, never changed; null if author is 'human'
+    editedBy: string | null; editedOn: string | null;   // the person whose wording replaced the draft
+    externalSources: string[];                          // sources consulted while drafting; empty by rule (LD-4)
+  };
+  flags?: string[];            // e.g. 'fits-no-difficulty-level'
+  note?: string;
 }
 ```
+
+**Review and provenance belong to each clue, never to the bank entry**, because one answer can have several clues of different origin and status. This is the only definition of the record; [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §3 explains how it is used. Consequences:
+
+- An entry is *usable* if at least one of its clues is `approved`. Only approved clues can be chosen. "Reviewed entry" in these documents means a usable entry.
+- Whether a wording is AI-drafted or human-edited is derived, not stored twice: `author: 'ai-draft'` with `editedBy: null` is AI-drafted; with `editedBy` set it is human-edited, and `draftText` keeps the original.
+- The content build rejects a puzzle if a `clueId` is missing, unknown or not approved, or if its text differs from the approved wording.
 
 "Validation status" (Spec §9.1) is not a stored flag, because a stored flag can be wrong. `validatePuzzle` returns a `ValidPuzzle` branded type, and gameplay accepts only that type.
 
@@ -191,8 +216,9 @@ No score, weight or relaxation can make an illegal placement acceptable.
 ### 5.2 Generation
 
 ```
-eligible pool   filter bank by difficulty, pack, length, reviewed; normalize; remove duplicates
-                pick one eligible clue per entry (seeded)
+eligible pool   filter bank by difficulty, pack, length; normalize; remove duplicates
+                keep only entries with an approved clue of a suitable style
+                pick one such clue per entry (seeded)
 preflight       reject pools that cannot work (§5.6)
 sample          whole pool if ≤ 100 entries, else a seeded subset of 100 balanced by length
 order seeds     entries by length (longest first), then seeded order
@@ -638,6 +664,6 @@ What must be decided is in PRD §11. This section covers how the facts are recor
 |---|---|---|
 | Source code: MIT | `LICENSE` | Release gate fails if the file is missing |
 | Runtime dependencies | `THIRD_PARTY_NOTICES`, generated from the lockfile and available in the app | A new or unknown licence fails the check until reviewed |
-| Clues and puzzles: All Rights Reserved | `LICENSE-CONTENT.md`; notice in `content/`; `provenance` and `review` on every clue ([CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §3) | Missing provenance or review fails the content build |
+| Clues and puzzles: All Rights Reserved | `LICENSE-CONTENT.md`; notice in `content/`; `provenance` and `review` on every clue (§4.1) | Missing provenance or review fails the content build |
 | Word sources | `content/SOURCES.md`: name, version, address, licence text, what was taken | Every `sourceId` must exist there |
 | Fonts, icons, images | `public/ASSETS.md`: author, origin, licence, changes made | Every file in `public/` must be listed |

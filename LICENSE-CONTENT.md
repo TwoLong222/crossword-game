@@ -1,6 +1,6 @@
 # Game Content: All Rights Reserved
 
-Copyright (c) 2026 TwoLong222. All rights reserved.
+Copyright (c) 2026-2027 TwoLong222. All rights reserved.
 
 The MIT License in [`LICENSE`](LICENSE) covers the source code of this project. **It does not cover the game content**, which is:
 
