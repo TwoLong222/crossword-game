@@ -9,12 +9,12 @@ Unless labelled otherwise, everything in this document is proposed. **Only the M
 
 ## 1. Verified environment
 
-Checked during Milestone 0 on 2026-12-31. The first two rows were updated during M1.
+Checked during Milestone 0 on 2026-12-31. The first two rows were updated later.
 
 | Fact | How |
 |---|---|
-| The repository was empty when the project started. `main` holds one commit, with the first version of these documents. Their revision and the Milestone 1 code are on `claude/epic-gates-dofy3r` | `git log --all`, `git ls-remote`, working tree |
-| The repository is public and has no licence. GitHub's default branch is still `claude/epic-gates-dofy3r`; only the owner can change it to `main` | GitHub API |
+| The repository was empty when the project started. The approved documents and Milestone 1 are on `main` since 2026-12-31 | `git log --all`, `git ls-remote`, working tree |
+| The repository is public, with default branch `main` | GitHub API |
 | Node 22.24.0, npm 10.9.9, 4 CPU cores, 15 GB RAM | Command output |
 | Chromium is preinstalled. Firefox and WebKit can be downloaded since the owner allowed Playwright's two download hosts on 2026-12-31. WebKit also needs `playwright install-deps webkit`. Both must be reinstalled in each new container | Installed and launched both |
 | The proposed stack installs, type-checks, lints, tests and builds together. A built page ran React, hash routing, a module worker, IndexedDB and Valibot in Chromium 159, Firefox 155 and WebKit 26.6. Firefox and WebKit also expose Web Locks, `storage.persist` and service workers | Throwaway project outside the repository |
@@ -111,25 +111,49 @@ interface Puzzle {
   meta: { source: 'curated' | 'generated'; packId?: string; engineVersion: number;
           seed?: string; metrics: PuzzleMetrics;   // §5.3 and §5.5
           relaxed: boolean;                        // §5.6; always false for curated puzzles
-          reviewed: boolean };
+          reviewed: boolean };                     // the finished puzzle as a whole, by a person;
+                                                   // separate from the review of its clues
 }
 interface PuzzleWord {
   id: string;                  // '5A', '12D'
   number: number; direction: Direction; row: number; col: number;
   answer: string;              // A–Z only
-  clue: string;
+  clue: string;                // the text, copied when the puzzle is built
+  clueId: string | null;       // the Clue it came from; null only in test fixtures
   enumeration: string;         // '5' or '3,5'
 }
 interface Chapter { id: string; order: number; title: string; levels: Level[] }
 interface Level   { id: string; order: number; puzzleId: string }
 interface BankEntry {
   answer: string; enumeration: string; familiarity: 1|2|3|4|5;
-  clues: { text: string; style: 1|2|3 }[];   // direct, indirect, oblique
   family: string;              // shared by related forms, e.g. RUN, RUNS, RUNNER
-  packs: string[]; reviewed: boolean;
-  provenance: { author: 'human' | 'ai-draft'; editor?: string; sourceId: string };  // §13
+  packs: string[];
+  clues: Clue[];               // at least one; no review status or provenance at this level
+}
+interface Clue {
+  id: string;                  // stable, unique in the bank, never reused
+  text: string;                // the current wording
+  style: 1|2|3;                // direct, indirect, oblique
+  review: { status: 'unreviewed' | 'approved' | 'rejected';
+            by: string | null; on: string | null };
+  provenance: {
+    author: 'ai-draft' | 'human';                       // who wrote the first wording
+    draftedBy: string; draftedOn: string;
+    sourceId: string;                                   // the batch, listed in content/SOURCES.md
+    draftText: string | null;                           // the AI's wording, never changed; null if author is 'human'
+    editedBy: string | null; editedOn: string | null;   // the person whose wording replaced the draft
+    externalSources: string[];                          // sources consulted while drafting; empty by rule (LD-4)
+  };
+  flags?: string[];            // e.g. 'fits-no-difficulty-level'
+  note?: string;
 }
 ```
+
+**Review and provenance belong to each clue, never to the bank entry**, because one answer can have several clues of different origin and status. This is the only definition of the record; [CONTENT_WORKFLOW.md](CONTENT_WORKFLOW.md) §3 explains how it is used. Consequences:
+
+- An entry is *usable* if at least one of its clues is `approved`. Only approved clues can be chosen. "Reviewed entry" in these documents means a usable entry.
+- Whether a wording is AI-drafted or human-edited is derived, not stored twice: `author: 'ai-draft'` with `editedBy: null` is AI-drafted; with `editedBy` set it is human-edited, and `draftText` keeps the original.
+- The content build rejects a puzzle if a `clueId` is missing, unknown or not approved, or if its text differs from the approved wording.
 
 "Validation status" (Spec §9.1) is not a stored flag, because a stored flag can be wrong. `validatePuzzle` returns a `ValidPuzzle` branded type, and gameplay accepts only that type.
 
@@ -192,8 +216,9 @@ No score, weight or relaxation can make an illegal placement acceptable.
 ### 5.2 Generation
 
 ```
-eligible pool   filter bank by difficulty, pack, length, reviewed; normalize; remove duplicates
-                pick one eligible clue per entry (seeded)
+eligible pool   filter bank by difficulty, pack, length; normalize; remove duplicates
+                keep only entries with an approved clue of a suitable style
+                pick one such clue per entry (seeded)
 preflight       reject pools that cannot work (§5.6)
 sample          whole pool if ≤ 100 entries, else a seeded subset of 100 balanced by length
 order seeds     entries by length (longest first), then seeded order
@@ -633,12 +658,12 @@ Unit tests sit beside the code they test. One package; no monorepo.
 
 ## 13. Licensing and provenance records
 
-What must be decided is in PRD §11. This section covers how the facts are recorded. No licence is chosen here.
+What must be decided is in PRD §11. This section covers how the facts are recorded.
 
 | Subject | Record | Automatic check |
 |---|---|---|
-| Source code | `LICENSE`, only once the owner chooses | Release gate fails while LD-1 is open |
+| Source code: MIT | `LICENSE` | Release gate fails if the file is missing |
 | Runtime dependencies | `THIRD_PARTY_NOTICES`, generated from the lockfile and available in the app | A new or unknown licence fails the check until reviewed |
-| Clues and puzzles | `provenance` on every bank entry: human or AI draft, editor, source ID | Missing provenance or review fails the content build |
+| Clues and puzzles: All Rights Reserved | `LICENSE-CONTENT.md`; notice in `content/`; `provenance` and `review` on every clue (§4.1) | Missing provenance or review fails the content build |
 | Word sources | `content/SOURCES.md`: name, version, address, licence text, what was taken | Every `sourceId` must exist there |
 | Fonts, icons, images | `public/ASSETS.md`: author, origin, licence, changes made | Every file in `public/` must be listed |
